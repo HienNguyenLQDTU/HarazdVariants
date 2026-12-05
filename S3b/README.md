@@ -1,70 +1,31 @@
-# PHATNet: A Physics-guided Haze Transfer Network for Domain-adaptive Real-world Image Dehazing (ICCV 2025)
+# S3b – Sinh sương cho VOC bằng PHATNet
 
-Pytorch Implementation of "[PHATNet: A Physics-guided Haze Transfer Network for Domain-adaptive Real-world Image Dehazing](https://arxiv.org/abs/2507.14826)" (ICCV 2025)
+Dựa trên PHATNet (ICCV 2025): https://github.com/pp00704831/PHATNet – https://arxiv.org/abs/2507.14826
 
-## Installation
+## Cài đặt
 ```
-git clone https://github.com/pp00704831/PHATNet.git
-cd PHATNet
-conda create -n PHATNet python=3.7
-source activate PHATNet
-conda install pytorch==1.13.1 torchvision==0.14.1 torchaudio==0.13.1 pytorch-cuda=11.7 -c pytorch -c nvidia
-pip install opencv-python tqdm glog scikit-image tensorboardX thop
+pip install torch torchvision opencv-python numpy thop
 ```
 
-## Training (PHATNet)
-Download "[NHHaze20](https://drive.google.com/drive/folders/16ykFSBYFrEfssnVxVgz-yyI4iD8cT513?usp=drive_link)" dataset. <br>
-Unzip NHHaze20.zip and put it into './datasets' as: './datasets/NHHaze20'
-* Run the following command for training
-```
-cd PHATNet 
-CUDA_VISIBLE_DEVICES=0 python -m torch.distributed.launch --nproc_per_node=1 train_PHATNet_NHHaze20.py
-```
+## Dữ liệu cần chuẩn bị (đặt trong `dataset/`)
+- `dataset/VOC/` – VOC (5 lớp RTTS5), tải tại https://drive.google.com/drive/folders/1wYX85vxswl71ZzB0Za2MBXJOwBMqyGiF
+- `dataset/PHATNet_NHHaze20.pth` – trọng số PHATNet, tải tại https://drive.google.com/drive/folders/15FCWSjL79uNeM5lieVMcwEvGj7AIbzVd
+- `dataset/NHHaze21/haze/` – ảnh sương thật dùng làm tham chiếu mẫu sương, tải tại https://drive.google.com/drive/folders/16ykFSBYFrEfssnVxVgz-yyI4iD8cT513
 
-## Testing (PHATNet)
-Take NHHaze21 dataset for example. <br>
-Download "[NHHaze21](https://drive.google.com/drive/folders/16ykFSBYFrEfssnVxVgz-yyI4iD8cT513?usp=drive_link)" dataset. <br>
-Unzip NHHaze21.zip and put it into './datasets' as: './datasets/NHHaze21' <br>
-We also provide weights "[PHATNet_NHHaze20.pth](https://drive.google.com/drive/folders/15FCWSjL79uNeM5lieVMcwEvGj7AIbzVd?usp=drive_link)"
+## Sinh ảnh
+```
+python PHATNet/gen_fog_voc.py --lists dataset/protocols/PA/train_clean.json dataset/protocols/PA/val_clean.json
+```
+- Level 1 (Light Fog): transmission trung bình 0,75 ± 0,05 → `dataset/VOC/image_Level_1_Light_Fog/<split>/`
+- Level 2 (Dense Fog): transmission trung bình 0,50 ± 0,05 → `dataset/VOC/image_Level_3_Dense_Fog/<split>/`
+- Thống kê mỗi ảnh: `dataset/VOC/fog_levels.csv`
 
-* Run the following command for testing (haze-transfer)
-```
-cd PHATNet 
-CUDA_VISIBLE_DEVICES=0 python predict_PHATNet_NHHaze20_to_NHHaze21.py
-```
+Tên file và thư mục con giống `dataset/VOC/images/`, nên dùng lại được annotation gốc.
+Script chạy tiếp được nếu bị dừng (bỏ qua ảnh đã sinh đủ 2 mức).
 
-**We also provide the haze-transferred results in "[Here](https://drive.google.com/drive/folders/16ykFSBYFrEfssnVxVgz-yyI4iD8cT513?usp=drive_link)", such as "PHATNet_NHHaze20_to_NHHaze21".** <br>
-**Please unzip them into './dataset'**
-
-## Domain Adaptation (FocalNet). 
-Take NHHaze21 dataset for example. <br>
-Download "[NHHaze21](https://drive.google.com/drive/folders/16ykFSBYFrEfssnVxVgz-yyI4iD8cT513?usp=drive_link)" dataset. <br>
-Unzip and put it into './datasets' as: './datasets/NHHaze21' <br>
-We also provide weights "[focalnet_PHATNet_NHHaze20_to_NHHaze21.pth](https://drive.google.com/drive/folders/1svtDCi9r-IiSfyeN8BOFSt3HX2p48neg?usp=drive_link)"
-
-* Run the following command for domain adaptation
-```
-cd FocalNet 
-CUDA_VISIBLE_DEVICES=0 python -m torch.distributed.launch --nproc_per_node=1 train_focalnet_Test_Time_NHHaze21.py
-```
-* Run the following command for testing
-```
-CUDA_VISIBLE_DEVICES=0 python predict_focalnet_NHHaze_21.py
-```
-* Run the following command for evaluation
-```
-CUDA_VISIBLE_DEVICES=0 python evaluate_NHHaze21.py
-```
-
-## Citation
-```
-@InProceedings{Tsai_2025_ICCV,
-    author    = {Tsai, Fu-Jen and Peng, Yan-Tsung and Lin, Yen-Yu and Lin, Chia-Wen},
-    title     = {PHATNet: A Physics-guided Haze Transfer Network for Domain-adaptive Real-world Image Dehazing},
-    booktitle = {Proceedings of the IEEE/CVF International Conference on Computer Vision (ICCV)},
-    month     = {October},
-    year      = {2025},
-    pages     = {5591-5600}
-}
-```
-
+## Các file
+- `PHATNet/gen_fog_voc.py` – sinh 2 mức sương cho VOC
+- `PHATNet/cal_fog_levels.py` – tính lại/kiểm tra mức sương của ảnh đã sinh
+- `PHATNet/test_haze_transfer.py` – các hàm dùng chung (DCP transmission, đọc/ghi ảnh)
+- `PHATNet/model/PHATNet.py` – kiến trúc mạng
+- `luuy.md` – mô tả chi tiết dataset VOC và kết quả sinh
