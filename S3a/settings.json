@@ -1,0 +1,41 @@
+{
+  "seed": 2026,
+  "levels": {
+    "light": {
+      "lam": [
+        0.25,
+        0.5
+      ],
+      "r": [
+        0.01,
+        0.03
+      ]
+    },
+    "dense": {
+      "lam": [
+        0.5,
+        0.9
+      ],
+      "r": [
+        0.01,
+        0.03
+      ]
+    }
+  },
+  "c_target": {
+    "light": [
+      0.7038,
+      0.9713
+    ],
+    "dense": [
+      0.594,
+      0.9467
+    ]
+  },
+  "max_attempts": 5,
+  "style_pool": "S3a_style_pool.json",
+  "style_pool_size": 3967,
+  "method": "FDA: tron bien do tan so thap theo tung kenh mau, giu pha anh trong; anh kieu co ve kich thuoc anh trong",
+  "save_format": "jpg",
+  "save_quality": 95
+}

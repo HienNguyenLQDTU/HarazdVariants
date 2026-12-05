@@ -1,0 +1,50 @@
+{
+  "seed": 2026,
+  "levels_beta": {
+    "light": [
+      0.02,
+      0.045
+    ],
+    "dense": [
+      0.045,
+      0.16
+    ]
+  },
+  "beta_mean": 0.045,
+  "beta_std": 0.02,
+  "airlight": [
+    0.8,
+    0.05,
+    0.7,
+    0.9
+  ],
+  "airlight_tint": 0.05,
+  "c_target": {
+    "light": [
+      0.7038,
+      0.9713
+    ],
+    "dense": [
+      0.594,
+      0.9467
+    ]
+  },
+  "max_attempts": 5,
+  "density": "MCBM / mean, co gian song tuyen tinh, lat ngau nhien",
+  "p_degrade": 0.5,
+  "blur_sigma": [
+    0.3,
+    1.5
+  ],
+  "noise_sigma": [
+    0.005,
+    0.02
+  ],
+  "jpeg_degrade_quality": [
+    40,
+    90
+  ],
+  "save_format": "jpg",
+  "save_quality": 95,
+  "depth": "Metric3D v2 ViT-Small, FOV ngang 60 do, 0-300 m"
+}
