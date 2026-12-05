@@ -1,31 +1,31 @@
-# S3b – Sinh sương cho VOC bằng PHATNet
+# S3b – Fog generation for VOC with PHATNet
 
-Dựa trên PHATNet (ICCV 2025): https://github.com/pp00704831/PHATNet – https://arxiv.org/abs/2507.14826
+Based on PHATNet (ICCV 2025): https://github.com/pp00704831/PHATNet – https://arxiv.org/abs/2507.14826
 
-## Cài đặt
+## Installation
 ```
 pip install torch torchvision opencv-python numpy thop
 ```
 
-## Dữ liệu cần chuẩn bị (đặt trong `dataset/`)
-- `dataset/VOC/` – VOC (5 lớp RTTS5), tải tại https://drive.google.com/drive/folders/1wYX85vxswl71ZzB0Za2MBXJOwBMqyGiF
-- `dataset/PHATNet_NHHaze20.pth` – trọng số PHATNet, tải tại https://drive.google.com/drive/folders/15FCWSjL79uNeM5lieVMcwEvGj7AIbzVd
-- `dataset/NHHaze21/haze/` – ảnh sương thật dùng làm tham chiếu mẫu sương, tải tại https://drive.google.com/drive/folders/16ykFSBYFrEfssnVxVgz-yyI4iD8cT513
+## Required data (place under `dataset/`)
+- `dataset/VOC/` – VOC (5 classes, RTTS5 taxonomy), download from https://drive.google.com/drive/folders/1wYX85vxswl71ZzB0Za2MBXJOwBMqyGiF
+- `dataset/PHATNet_NHHaze20.pth` – PHATNet weights, download from https://drive.google.com/drive/folders/15FCWSjL79uNeM5lieVMcwEvGj7AIbzVd
+- `dataset/NHHaze21/haze/` – real hazy images used as fog-pattern references, download from https://drive.google.com/drive/folders/16ykFSBYFrEfssnVxVgz-yyI4iD8cT513
 
-## Sinh ảnh
+## Generating images
 ```
 python PHATNet/gen_fog_voc.py --lists dataset/protocols/PA/train_clean.json dataset/protocols/PA/val_clean.json
 ```
-- Level 1 (Light Fog): transmission trung bình 0,75 ± 0,05 → `dataset/VOC/image_Level_1_Light_Fog/<split>/`
-- Level 2 (Dense Fog): transmission trung bình 0,50 ± 0,05 → `dataset/VOC/image_Level_3_Dense_Fog/<split>/`
-- Thống kê mỗi ảnh: `dataset/VOC/fog_levels.csv`
+- Level 1 (Light Fog): mean transmission 0.75 ± 0.05 → `dataset/VOC/image_Level_1_Light_Fog/<split>/`
+- Level 2 (Dense Fog): mean transmission 0.50 ± 0.05 → `dataset/VOC/image_Level_3_Dense_Fog/<split>/`
+- Per-image statistics: `dataset/VOC/fog_levels.csv`
 
-Tên file và thư mục con giống `dataset/VOC/images/`, nên dùng lại được annotation gốc.
-Script chạy tiếp được nếu bị dừng (bỏ qua ảnh đã sinh đủ 2 mức).
+File names and sub-folders mirror `dataset/VOC/images/`, so the original annotations can be reused.
+The script is resumable: images whose two outputs already exist are skipped.
 
-## Các file
-- `PHATNet/gen_fog_voc.py` – sinh 2 mức sương cho VOC
-- `PHATNet/cal_fog_levels.py` – tính lại/kiểm tra mức sương của ảnh đã sinh
-- `PHATNet/test_haze_transfer.py` – các hàm dùng chung (DCP transmission, đọc/ghi ảnh)
-- `PHATNet/model/PHATNet.py` – kiến trúc mạng
-- `luuy.md` – mô tả chi tiết dataset VOC và kết quả sinh
+## Files
+- `PHATNet/gen_fog_voc.py` – generates the two fog levels for VOC
+- `PHATNet/cal_fog_levels.py` – recomputes/checks the fog level of generated images
+- `PHATNet/test_haze_transfer.py` – shared helpers (DCP transmission, image I/O)
+- `PHATNet/model/PHATNet.py` – network architecture
+- `luuy.md` – detailed notes on the VOC dataset and generation results (Vietnamese)
