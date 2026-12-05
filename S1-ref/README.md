@@ -4,7 +4,7 @@ S1-ref uses IA-YOLO pseudo-depth and selects the scattering coefficient for each
 
 ## Train in Colab
 
-Open [S1-ref.ipynb](S1-ref.ipynb) in Google Colab with a GPU. Set `DATA_ROOT` to the normalized P-A dataset, `BASE_RUNS_ROOT` to the baseline results directory, and `OUTPUT_ROOT` to the controlled-contrast runs directory. Run the cells in order to generate offline fog images and train YOLOX-S. Fog recipes and assets are stored under `S1-ref-controlled-c_inputs/`. Checkpoints are saved under `PA_S1-ref-controlled-c_seed<seed>/`. With the notebook default `FRESH_RUN_SEEDS = [2]`, the seed 2 directory ends in `_fresh`.
+Open [S1-ref.ipynb](S1-ref.ipynb) in Google Colab with a GPU. Set `DATA_ROOT` to the normalized P-A dataset, `BASE_RUNS_ROOT` to the baseline results directory, and `OUTPUT_ROOT` to the controlled-contrast runs directory. Run the cells in order to generate offline fog images and train YOLOX-S. Fog recipes and assets are stored under `S1-ref-controlled-c_inputs/`. Checkpoints are saved under `PA_S1-ref-controlled-c_seed<seed>/`.
 
 ## Evaluate
 
