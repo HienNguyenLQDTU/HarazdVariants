@@ -1,4 +1,4 @@
-# S1-ref with controlled contrast
+# S1-ref 
 
 S1-ref uses IA-YOLO pseudo-depth and selects the scattering coefficient for each image and fog level to meet its contrast target. The light band is `c = 0.70–0.80` and the dense band is `c = 0.45–0.55`. YOLOX-S uses a hybrid sampler with one-third clean and two-thirds foggy image reads. The experiment runs for 80 epochs per seed using seeds 0, 1, and 2.
 
