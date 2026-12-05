@@ -1,60 +1,61 @@
-# S4 – Sinh sương cho VOC bằng HazeGen
+# S4 – Haze generation for VOC with HazeGen
 
-Dựa trên HazeGen (CVPR 2025, "Learning Hazing to Dehazing"): https://github.com/ruiyi-w/Learning-Hazing-to-Dehazing – https://arxiv.org/abs/2503.19262
-README gốc của tác giả: `HazeGen/README_upstream.md`.
+Based on HazeGen (CVPR 2025, "Learning Hazing to Dehazing"): https://github.com/ruiyi-w/Learning-Hazing-to-Dehazing – https://arxiv.org/abs/2503.19262
+The authors' original README: `HazeGen/README_upstream.md`.
 
-## Cài đặt
+## Installation
 ```
 python -m venv .venv
 .venv/bin/pip install -r HazeGen/requirements.txt
 ```
-Đã chạy trên RTX 3060 Ti 8 GB, Python 3.10, fp16 (fp32 không vừa 8 GB).
+Tested on an RTX 3060 Ti 8 GB, Python 3.10, fp16 (fp32 does not fit in 8 GB).
 
-## Dữ liệu và trọng số cần chuẩn bị
-- `data/VOC/` – VOC (5 lớp RTTS5), tải tại https://drive.google.com/drive/folders/1wYX85vxswl71ZzB0Za2MBXJOwBMqyGiF
-  (ảnh gốc ở `data/VOC/images/<split>/`)
+## Data and weights
+- `data/VOC/` – VOC (5 RTTS5 classes), download from https://drive.google.com/drive/folders/1wYX85vxswl71ZzB0Za2MBXJOwBMqyGiF
+  (clean images in `data/VOC/images/<split>/`)
 - `HazeGen/weights/v2-1_512-ema-pruned.ckpt` – Stable Diffusion 2.1 base: https://huggingface.co/stabilityai/stable-diffusion-2-1-base
-- `HazeGen/weights/stage1.pt` – IRControlNet của HazeGen: https://pan.baidu.com/s/1vbxEwftJC9nUaMXJ-t9sww?pwd=8egg
+- `HazeGen/weights/stage1.pt` – HazeGen IRControlNet: https://pan.baidu.com/s/1vbxEwftJC9nUaMXJ-t9sww?pwd=8egg
 
-Bố cục thư mục khi chạy (các script tự tìm thư mục gốc S4):
+Directory layout at run time (the scripts locate the S4 root themselves):
 ```
 S4/
-  HazeGen/   code (đã sửa) + weights/
-  scripts/   script chạy
+  HazeGen/   code (modified) + weights/
+  scripts/   run scripts
   data/VOC/  dataset
   .venv/
 ```
 
-## Sinh ảnh
+## Generating images
 ```
 sh scripts/gen_dense_light.sh
 ```
-Sinh 2 mức sương cho 10.845 ảnh trong `HazeGen/image_list_10845.txt` (ảnh VOC có ≥1 box không-difficult thuộc 5 lớp RTTS):
+Generates 2 haze levels for the 10,845 images listed in `HazeGen/image_list_10845.txt` (VOC images with at least one non-difficult box of the 5 RTTS classes):
 
-| Mức | `--w` (cfg_scale) | Thư mục ra |
+| Level | `--w` (cfg_scale) | Output folder |
 |---|---|---|
 | Dense | 0.7 | `dense_VOC_haze/<split>/*.png` |
-| Light | 1.4 | `ligth_VOC_haze/<split>/*.png` (giữ nguyên tên thư mục đã dùng) |
+| Light | 1.4 | `ligth_VOC_haze/<split>/*.png` (folder name kept as originally used) |
 
-Tham số chung: stage-1 HazeGen, 50 bước sampling, fp16, prompt `"hazy, foggy, misty, obscure, smoggy."`.
-`w` nhỏ hơn cho sương dày hơn (chọn sau khi thử `w` = 0.5 / 0.7 / 1.1 / 1.4 trên 6 ảnh, xem `scripts/try2.sh`, `scripts/try_variants.sh`).
-Tên file và thư mục con giống `data/VOC/images/` (đuôi `.png`), nên dùng lại được annotation gốc.
-Script chạy tiếp được nếu bị dừng (bỏ qua ảnh đã có), ảnh lỗi ghi vào `<thư mục ra>.failed.txt`.
+Common settings: HazeGen stage 1, 50 sampling steps, fp16, prompt `"hazy, foggy, misty, obscure, smoggy."`.
+A smaller `w` gives denser haze (chosen after trying `w` = 0.5 / 0.7 / 1.1 / 1.4 on 6 images, see `scripts/try2.sh`, `scripts/try_variants.sh`).
+File names and subfolders mirror `data/VOC/images/` (with a `.png` extension), so the original annotations can be reused.
+The script is resumable (images already generated are skipped); failed images are logged to `<output folder>.failed.txt`.
 
-Lưu ý: không có seed cố định (HazeGen dùng nhiễu ngẫu nhiên của sampler), nên chạy lại sẽ không ra đúng từng pixel.
+Note: there is no fixed seed (HazeGen uses the sampler's random noise), so a re-run will not reproduce the images pixel for pixel.
 
-## Thay đổi so với code gốc
-`HazeGen/run_batch_v2.py` (script sinh hàng loạt, viết thêm; code mô hình `diffbir/` giữ nguyên):
-- đọc danh sách ảnh từ `--list`, giữ cấu trúc thư mục con, chia shard `--shard/--num_shards`
-- `--fp16` (trọng số half + autocast), `--w` để đổi cfg_scale, `--prompt`, `--steps`
-- ảnh có cạnh < 512 được phóng lên, giới hạn cạnh dài 1024 để không OOM trên 8 GB; kết quả resize về đúng kích thước gốc
-- ghi file kiểu atomic (tmp rồi rename), thử lại 3 lần khi OOM, bỏ qua ảnh đã có
-`HazeGen/run_batch.py` là bản đầu (không có `--w`, `--prompt`), dùng bởi `scripts/run_full.sh` để sinh bản mặc định `w=0.85` → `out/hazegen_raw`.
+## Changes from the original code
+`HazeGen/run_batch_v2.py` (batch generation script added by us; the model code in `diffbir/` is unchanged):
+- reads the image list from `--list`, keeps the subfolder structure, supports sharding with `--shard/--num_shards`
+- `--fp16` (half-precision weights + autocast), `--w` to change cfg_scale, `--prompt`, `--steps`
+- images with a side < 512 are upscaled, with the long side capped at 1024 to avoid OOM on 8 GB; results are resized back to the original size
+- atomic writes (tmp file then rename), 3 retries on OOM, skips images that already exist
 
-## Các file
-- `scripts/gen_dense_light.sh` – sinh 2 mức dense/light (bản dùng cho S4)
-- `scripts/run_full.sh` – supervisor chạy `run_batch.py` tới khi đủ ảnh (cron + flock), bản mặc định `w=0.85`
-- `scripts/verify.py` – đếm ảnh thiếu; `--deep` kiểm tra đọc được và đúng kích thước, xoá ảnh hỏng
-- `scripts/haze_stats.py` – thống kê độ sương (DCP transmission, độ bão hoà, tương phản…) giữa ảnh gốc và ảnh sinh → `haze_stats.csv`
-- `scripts/try2.sh`, `scripts/try_variants.sh` – thử các giá trị `w` / prompt trên `HazeGen/list_try6.txt`
-- `HazeGen/` – code HazeGen (license Apache-2.0 của tác giả, xem `HazeGen/LICENSE`)
+`HazeGen/run_batch.py` is the first version (no `--w`, `--prompt`), used by `scripts/run_full.sh` to generate the default `w=0.85` version → `out/hazegen_raw`.
+
+## Files
+- `scripts/gen_dense_light.sh` – generates the dense/light levels (the version used for S4)
+- `scripts/run_full.sh` – supervisor that keeps running `run_batch.py` until all images exist (cron + flock), default `w=0.85`
+- `scripts/verify.py` – counts missing outputs; `--deep` also checks each output decodes and matches the source size, deleting bad ones
+- `scripts/haze_stats.py` – haze statistics (DCP transmission, saturation, contrast, …) of source vs generated images → `haze_stats.csv`
+- `scripts/try2.sh`, `scripts/try_variants.sh` – try `w` / prompt values on `HazeGen/list_try6.txt`
+- `HazeGen/` – HazeGen code (the authors' Apache-2.0 license, see `HazeGen/LICENSE`)
