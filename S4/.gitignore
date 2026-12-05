@@ -1,0 +1,7 @@
+HazeGen/weights/
+*.ckpt
+*.pt
+data/
+out*/
+*_VOC_haze/
+*.log
